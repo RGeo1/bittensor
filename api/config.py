@@ -47,7 +47,7 @@ class Settings:
             netuid=_env_int("TAO_NETUID"),
             genesis_hash=os.getenv("TAO_GENESIS_HASH") or None,
             owner_ss58=os.getenv("TAO_OWNER_SS58") or None,
-            wallet_path=os.getenv("TAO_WALLET_PATH") or None,
+            wallet_path=os.getenv("TAO_WALLET_PATH") or os.getenv("BT_WALLET_PATH") or None,
             miner_wallet=os.getenv("TAO_MINER_WALLET", "tw-miner"),
             verifier_wallet=os.getenv("TAO_VERIFIER_WALLET", "tw-validator"),
             verifier_hotkey=os.getenv("TAO_VERIFIER_HOTKEY") or None,

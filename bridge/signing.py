@@ -35,40 +35,61 @@ class BittensorBridge:
             return bt.Wallet(name=alias, path=self.settings.wallet_path)
         return bt.Wallet(name=alias)
 
-    def sign_and_verify(self, payload: bytes) -> str:
-        """Sign with the Miner Hotkey and verify with the configured receiver.
+    def _receiver_hotkey(self, bt) -> str:
+        if self.settings.verifier_hotkey:
+            return self.settings.verifier_hotkey
+        return self._wallet(bt, self.settings.verifier_wallet).hotkey.ss58_address
 
-        Returns the authenticated sender Hotkey. Raises SigningUnavailable when
-        the SDK or wallets are missing, and SignatureInvalid when the SDK
-        rejects the signature, receiver, freshness or nonce.
-        """
+    def sign_payload(
+        self,
+        payload: bytes,
+        *,
+        method: str = "POST",
+        path: str = SIGNED_PATH,
+    ) -> dict[str, str]:
         bt = self._bt()
         try:
             with self._lock:
                 miner = self._wallet(bt, self.settings.miner_wallet)
-                verifier = self._wallet(bt, self.settings.verifier_wallet)
-                receiver = self.settings.verifier_hotkey or verifier.hotkey.ss58_address
-                headers = bt.http_auth.sign(
+                return bt.http_auth.sign(
                     miner,
-                    method="POST",
-                    path=SIGNED_PATH,
+                    method=method,
+                    path=path,
                     body=payload,
-                    receiver_ss58=receiver,
+                    receiver_ss58=self._receiver_hotkey(bt),
                 )
+        except Exception as exc:
+            raise SigningUnavailable(f"本机 Hotkey 签名失败: {exc}") from exc
+
+    def verify_payload(
+        self,
+        headers: dict[str, str],
+        payload: bytes,
+        *,
+        method: str = "POST",
+        path: str = SIGNED_PATH,
+    ) -> str:
+        bt = self._bt()
+        try:
+            with self._lock:
+                miner = self._wallet(bt, self.settings.miner_wallet)
+                receiver = self._receiver_hotkey(bt)
                 if self._nonce_store is None:
                     self._nonce_store = bt.http_auth.InMemoryNonceStore()
                 caller = bt.http_auth.verify(
                     headers,
                     payload,
-                    method="POST",
-                    path=SIGNED_PATH,
+                    method=method,
+                    path=path,
                     self_hotkey_ss58=receiver,
                     expected_crypto_type=getattr(miner.hotkey, "crypto_type", bt.CRYPTO_SR25519),
                     max_age=10.0,
                     nonce_store=self._nonce_store,
                 )
                 return caller.hotkey_ss58
-        except SignatureInvalid:
-            raise
         except Exception as exc:
-            raise SignatureInvalid(f"签名或验签失败: {exc}") from exc
+            raise SignatureInvalid(f"签名验签失败: {exc}") from exc
+
+    def sign_and_verify(self, payload: bytes) -> str:
+        headers = self.sign_payload(payload)
+        return self.verify_payload(headers, payload)
