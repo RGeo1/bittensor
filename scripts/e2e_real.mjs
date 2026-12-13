@@ -31,6 +31,7 @@ async function main() {
     await owner.getByLabel('本机一次性管理码').fill(OWNER_CODE)
     await owner.getByRole('button', { name: '登录控制台', exact: true }).click()
     await owner.getByText('载入示例', { exact: true }).waitFor({ timeout: 30000 })
+    await owner.screenshot({ path: 'artifacts/00-owner-console.png', fullPage: true })
 
     log('owner loads template and publishes', PRODUCT)
     await owner.getByText('载入示例', { exact: true }).click()
@@ -43,15 +44,21 @@ async function main() {
 
     log('player connects')
     await player.goto(WEB + '/', { waitUntil: 'domcontentloaded' })
+    await player.screenshot({ path: 'artifacts/01-player-home.png', fullPage: true })
     await player.getByLabel('角色昵称').fill('浩邦')
     await player.getByLabel('角色外观').fill('白发、蓝色外套')
     await player.getByRole('button', { name: '启动本机 Agent', exact: true }).click()
     await player.getByText('本机 Agent 已就绪').waitFor({ timeout: 60000 })
     await player.getByText(/Miner UID 2/).waitFor({ timeout: 60000 })
     log('miner identity visible: UID 2')
+    await player.screenshot({ path: 'artifacts/02-player-identity.png', fullPage: true })
 
     await player.getByRole('button', { name: '进入像素城市', exact: true }).click()
+    await player.getByRole('button', { name: '情报工厂', exact: true }).waitFor()
+    await player.screenshot({ path: 'artifacts/03-world.png', fullPage: true })
     await player.getByRole('button', { name: '情报工厂', exact: true }).click()
+    await player.getByRole('button', { name: '领取委托', exact: true }).waitFor()
+    await player.screenshot({ path: 'artifacts/04-station.png', fullPage: true })
     await player.getByRole('button', { name: '领取委托', exact: true }).click()
     log('task accepted')
 
@@ -64,6 +71,7 @@ async function main() {
     await player.getByText(/新闻室/).click()
     await player.getByRole('button', { name: '派 Agent 查证', exact: true }).click()
     await player.getByRole('button', { name: '复核签名', exact: true }).waitFor({ timeout: 30000 })
+    await player.screenshot({ path: 'artifacts/05-review.png', fullPage: true })
 
     log('confirm and submit real signature')
     await player.getByRole('button', { name: '复核签名', exact: true }).click()
