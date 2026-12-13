@@ -4,10 +4,17 @@ from api.timeutil import iso_now
 
 
 class FakeChain:
-    def __init__(self, netuid: int = 2, hotkey: str = "5FakeMinerHotkey", uid: int = 0) -> None:
+    def __init__(
+        self,
+        netuid: int = 2,
+        hotkey: str = "5FakeMinerHotkey",
+        uid: int = 0,
+        registered: bool = True,
+    ) -> None:
         self.netuid = netuid
         self.hotkey = hotkey
         self.uid = uid
+        self.registered = registered
         self.owner = "5FakeOwnerHotkey"
         self.genesis_hash = "0xgenesis"
         self.block = 42
@@ -28,13 +35,13 @@ class FakeChain:
         return {
             "walletAlias": wallet_alias or "tw-miner",
             "hotkey": self.hotkey,
-            "uid": self.uid,
-            "registered": True,
+            "uid": self.uid if self.registered else None,
+            "registered": self.registered,
             "registrationCost": 0.0,
         }
 
     def membership(self, hotkey: str) -> dict | None:
-        if hotkey != self.hotkey:
+        if not self.registered or hotkey != self.hotkey:
             return None
         return {"uid": self.uid, "block": self.block, "hotkey": hotkey}
 
@@ -43,10 +50,11 @@ class FakeChain:
 
 
 class FakeBridge:
-    def __init__(self, hotkey: str) -> None:
+    def __init__(self, hotkey: str, sender: str | None = None) -> None:
         self.hotkey = hotkey
+        self.sender = sender or hotkey
         self.payloads: list[bytes] = []
 
     def sign_and_verify(self, payload: bytes) -> str:
         self.payloads.append(payload)
-        return self.hotkey
+        return self.sender

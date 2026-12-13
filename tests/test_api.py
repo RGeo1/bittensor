@@ -23,8 +23,7 @@ def no_answer_key(value) -> bool:
     return True
 
 
-@pytest.fixture()
-def app(tmp_path):
+def make_app(tmp_path, chain: FakeChain | None = None, bridge: FakeBridge | None = None):
     settings = Settings(
         db_path=str(tmp_path / "test.db"),
         fixtures_dir=str(ROOT / "fixtures"),
@@ -36,11 +35,17 @@ def app(tmp_path):
         verifier_hotkey="5FakeValidatorHotkey",
         miner_wallet="tw-miner",
     )
-    chain = FakeChain(netuid=2)
-    bridge = FakeBridge(chain.hotkey)
+    chain = chain or FakeChain(netuid=2)
+    bridge = bridge or FakeBridge(chain.hotkey)
     application = create_app(settings, chain=chain, bridge=bridge, extractor=extract)
     application.state.fake_chain = chain
     application.state.fake_bridge = bridge
+    return application
+
+
+@pytest.fixture()
+def app(tmp_path):
+    application = make_app(tmp_path)
     yield application
     application.state.store.close()
 
@@ -285,3 +290,52 @@ def test_wrong_draft_hash_is_rejected(app):
         )
         assert response.status_code == 409
         assert response.json()["code"] == "STALE_DRAFT"
+
+
+def test_t03_unregistered_miner_is_rejected(tmp_path):
+    application = make_app(tmp_path, chain=FakeChain(netuid=2, registered=False))
+    try:
+        with TestClient(application) as owner, TestClient(application) as player:
+            owner_login(owner)
+            player_connect(player)
+            task_id = publish(owner)["taskId"]
+
+            response = player.post(f"/api/tasks/{task_id}/accept", json={})
+            assert response.status_code == 409
+            assert response.json()["code"] == "NOT_REGISTERED"
+
+            listed = player.get("/api/tasks").json()["items"]
+            assert listed[0]["status"] == "available"
+    finally:
+        application.state.store.close()
+
+
+def test_t08_tampered_signer_is_rejected(app):
+    with TestClient(app) as owner, TestClient(app) as player:
+        owner_login(owner)
+        player_connect(player)
+        task_id = publish(owner)["taskId"]
+        attempt_id = accept(player, task_id)["attemptId"]
+        execute(player, task_id, attempt_id, "press")
+        snapshot = review(player, task_id)
+
+        # The verifier authenticates a different hotkey than the attempt owner.
+        app.state.service.bridge = FakeBridge(
+            app.state.fake_chain.hotkey, sender="5WrongSignerHotkey"
+        )
+        response = player.post(
+            f"/api/tasks/{task_id}/submit",
+            json={
+                "attemptId": attempt_id,
+                "runId": snapshot["runId"],
+                "draftHash": snapshot["draftHash"],
+                "confirmed": True,
+            },
+        )
+        assert response.status_code == 422
+        assert response.json()["code"] == "INVALID_SIGNATURE"
+
+        after = review(player, task_id)
+        assert after["status"] == "review"
+        assert after["receipt"] is None
+        assert player.get("/api/user/rewards").json()["totalXp"] == 0
