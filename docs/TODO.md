@@ -14,17 +14,19 @@
 
 ## B 端 P0
 
-- [ ] `db/schema.sql`：tasks / players / attempts / runs / receipts / rewards，含奖励唯一约束
-- [ ] `validator/scoring.py`：5 项各 20 分，≥80 且结构与证据必过
-- [ ] `api/store.py`：SQLite 事务与查询
-- [ ] `api/security.py`：Owner 一次性管理码、玩家会话、HttpOnly Cookie
-- [ ] `api/service.py`：发布、领取、执行、复核、提交、评分、回执、幂等
-- [ ] `api/routes.py` + `api/main.py`：13 个接口
-- [ ] `api/chain.py`：Localnet 适配器（SDK v11）
-- [ ] `bridge/signing.py`：`bt.http_auth.sign/verify` 真实签名
-- [ ] `infra/`：开链、建网、注册、诊断脚本
-- [ ] `tests/`：评分、状态机、API 全流程
-- [ ] `README.md`、`.env.example`、启动脚本
+- [x] `db/schema.sql`：tasks / players / attempts / runs / receipts / rewards，含奖励唯一约束
+- [x] `validator/scoring.py`：5 项各 20 分，≥80 且结构与证据必过
+- [x] `api/store.py`：SQLite 事务与查询
+- [x] `api/security.py`：Owner 一次性管理码、玩家会话、HttpOnly Cookie
+- [x] `api/service.py`：发布、领取、执行、复核、提交、评分、回执、幂等
+- [x] `api/routes.py` + `api/main.py`：13 个接口
+- [x] `api/chain.py`：Localnet 适配器（SDK v11，待真实链验证）
+- [ ] `bridge/signing.py`：`bt.http_auth.sign/verify` 真实签名（代码已写，待 SDK 安装后跑通）
+- [x] `infra/`：开链、建网、注册、诊断脚本（待 Docker 实际执行）
+- [x] `tests/`：评分 6 项、API 7 项通过；真实签名测试待 SDK
+- [x] `README.md`、`.env.example`、启动脚本
+
+当前本地测试：`pytest` 13 passed；A 的提取器 3 passed。真实链与真实签名尚未验收。
 
 ## 验收（PRD 第 7 节）
 
