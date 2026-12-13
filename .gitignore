@@ -7,6 +7,7 @@ __pycache__/
 .btpkg/
 
 # Local runtime data and secrets
+artifacts/
 data/
 *.db
 *.sqlite3

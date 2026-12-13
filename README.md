@@ -148,7 +148,8 @@ main       集成（只在检查点合入）
 - [x] 改名与交换来源 ID：`TW-TASK-003` → `TW-0003`，星环二号，100 分
 - [x] 传闻退回：`TW-TASK-004` → `no_evidence`，无草稿、无回执
 - [x] 旧草稿拒绝：`TW-TASK-005` 旧 run → `409 STALE_DRAFT`，新 run → `TW-0004`
-- [ ] A 的 `web/` 前端联调（尚未交付）
+- [x] A 的 `web/` 已合并（`4c53316`）：`npm run check`、`npm run build`、Playwright **7/7**
+- [x] 真实浏览器 E2E：`node scripts/e2e_real.mjs` → `TW-TASK-007` / `TW-0006`，玩家与 Owner 同回执
 - [ ] T03/T07/T08/T11 尚未在真实链逐项验收（T07/T08 已有评分与签名层单元测试）
 
 当前演示容器：`taoworld-chain`（9944/9945）、`taoworld-api`（8000）。

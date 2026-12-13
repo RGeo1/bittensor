@@ -26,8 +26,9 @@
 - [x] `tests/`：Linux 容器内 14 passed（含真实签名）
 - [x] `README.md`、`.env.example`、启动脚本
 
-当前本地测试：`pytest` 13 passed（3.14）+ 容器内 14 passed（3.12，含真实签名）；A 的提取器 3 passed。
-真实链路证据：netuid 2；Owner UID 0；Validator UID 1；Miner UID 2；`TW-0001` / `TW-0002`，签名与 UID 核验通过。
+当前本地测试：`pytest` 13 passed（3.14）+ 容器内 14 passed（3.12，含真实签名）；A 的提取器 3 passed；前端 Playwright 7 passed。
+真实链路证据：netuid 2；Owner UID 0；Validator UID 1；Miner UID 2；`TW-0001`–`TW-0006`。
+真实浏览器 E2E：`node scripts/e2e_real.mjs` → `TW-TASK-007` / `TW-0006`，玩家与 Owner 同回执。
 
 ## 验收（PRD 第 7 节）
 
