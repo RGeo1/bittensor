@@ -61,35 +61,53 @@ print("alice:", wallet.coldkeypub.ss58_address)
 PY
 fi
 
-echo "[5/8] Funding demo wallets from Alice..."
-btcli -n local wallet transfer --dest tw-owner --amount-tao 2000 -w alice --yes
-btcli -n local wallet transfer --dest tw-validator --amount-tao 100 -w alice --yes
-btcli -n local wallet transfer --dest tw-miner --amount-tao 100 -w alice --yes
-btcli -n local wallet balance -w tw-owner
-
-echo "[6/8] Creating and activating the team subnet..."
-btcli -n local subnets create -w tw-owner --yes
-btcli -n local subnets list
+EXISTING_NETUID="$("$PY" infra/find_netuid.py 2>/dev/null | tail -n 1 || true)"
+REUSE=0
 if [ -n "${TAO_NETUID:-}" ]; then
   NETUID="$TAO_NETUID"
+  REUSE=1
+elif [ -n "$EXISTING_NETUID" ] && [ "${FORCE_NEW_SUBNET:-0}" != "1" ]; then
+  NETUID="$EXISTING_NETUID"
+  REUSE=1
+  echo "Reusing existing subnet owned by tw-owner: netuid $NETUID"
+fi
+
+echo "[5/8] Funding demo wallets from Alice..."
+if [ "$REUSE" = "1" ] || [ "${SKIP_FUNDING:-0}" = "1" ]; then
+  echo "Skipping funding (existing subnet or SKIP_FUNDING=1)"
 else
+  btcli -n local wallet transfer --dest tw-owner --amount-tao 2000 -w alice --yes
+  btcli -n local wallet transfer --dest tw-validator --amount-tao 100 -w alice --yes
+  btcli -n local wallet transfer --dest tw-miner --amount-tao 100 -w alice --yes
+  btcli -n local wallet balance -w tw-owner
+fi
+
+echo "[6/8] Creating and activating the team subnet..."
+if [ "$REUSE" = "1" ]; then
+  echo "Reusing netuid $NETUID; skipping create/start"
+else
+  btcli -n local subnets create -w tw-owner --yes
+  btcli -n local subnets list
   NETUID="$("$PY" infra/find_netuid.py 2>/dev/null | tail -n 1 || true)"
+  if [ -z "${NETUID:-}" ]; then
+    read -r -p "Enter the netuid created just now: " NETUID
+  fi
+  if ! [[ "$NETUID" =~ ^[0-9]+$ ]]; then
+    echo "netuid must be numeric" >&2
+    exit 1
+  fi
+  btcli -n local hparams check-start --netuid "$NETUID"
+  echo "If the start block has been reached, activate now:"
+  btcli -n local hparams start --netuid "$NETUID" -w tw-owner --yes
 fi
-if [ -z "${NETUID:-}" ]; then
-  read -r -p "Enter the netuid created just now: " NETUID
-fi
-if ! [[ "$NETUID" =~ ^[0-9]+$ ]]; then
-  echo "netuid must be numeric" >&2
-  exit 1
-fi
-btcli -n local hparams check-start --netuid "$NETUID"
-echo "If the start block has been reached, activate now:"
-btcli -n local hparams start --netuid "$NETUID" -w tw-owner --yes
 
 echo "[7/8] Registering validator and miner..."
 btcli -n local subnets burn-cost "$NETUID"
-btcli -n local subnets register --netuid "$NETUID" -w tw-validator --yes
-btcli -n local subnets register --netuid "$NETUID" -w tw-miner --yes
+# bittensor 11.3.x requires MEV Shield for burned registration, but the
+# Localnet image has MevShield.NextKey unset. This helper submits the same
+# signed register_limit call directly and is idempotent.
+"$PY" infra/register_hotkey_unshielded.py tw-validator "$NETUID"
+"$PY" infra/register_hotkey_unshielded.py tw-miner "$NETUID"
 btcli -n local subnets metagraph "$NETUID"
 
 echo "[8/8] Writing .env.chain..."

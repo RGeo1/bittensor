@@ -59,8 +59,9 @@ docker compose up -d api
 - `docker compose logs -f chain` 查看出块
 - Owner 管理码在 `docker compose logs api`
 - 测试：`docker compose run --rm api python -m pytest -q`
-- 如果 `btcli subnets register` 提示 localnet 没有 MEV Shield，用真实签名的直连注册：
-  `docker compose run --rm api python infra/register_hotkey_unshielded.py tw-miner <netuid>`
+- 脚本会复用 `tw-owner` 已拥有的子网，重跑不会重复建网；`FORCE_NEW_SUBNET=1` 才新建
+- Localnet 镜像未启用 MEV Shield，脚本自动用真实签名的 `register_limit` 直连注册，重复执行不会重复注册
+- 只想重启服务、不重新注资：`SKIP_FUNDING=1 bash infra/bootstrap_chain.sh`
 
 已有手动容器 `taoworld-chain` / `taoworld-api` 与 Compose 二选一；切换前先 `docker rm -f taoworld-chain taoworld-api`。
 
