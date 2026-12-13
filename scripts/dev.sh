@@ -15,7 +15,14 @@ if [ -f .env ]; then
   set +a
 fi
 
-PY=./.venv/Scripts/python.exe
-[ -x "$PY" ] || PY=./.venv/bin/python
+if [ "$(uname -s)" = "Linux" ]; then
+  PY=./.venv312/bin/python
+  [ -x "$PY" ] || PY=./.venv/bin/python
+  [ -x "$PY" ] || PY=python3
+else
+  PY=./.venv312/Scripts/python.exe
+  [ -x "$PY" ] || PY=./.venv/Scripts/python.exe
+  [ -x "$PY" ] || PY=python3
+fi
 
 exec "$PY" -m uvicorn --factory api.main:create_app --host 127.0.0.1 --port 8000

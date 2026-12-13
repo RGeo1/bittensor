@@ -1,0 +1,14 @@
+.git
+.venv*
+.btpkg
+.idea
+data
+wallets
+web
+recordings
+__pycache__
+*.db
+*.sqlite3
+.env
+.env.*
+!.env.example

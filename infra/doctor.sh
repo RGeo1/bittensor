@@ -14,8 +14,15 @@ echo "== Recent logs =="
 docker logs --tail 40 taoworld-chain 2>&1 || true
 
 echo "== RPC probe =="
-PY=./.venv/Scripts/python.exe
-[ -x "$PY" ] || PY=./.venv/bin/python
+if [ "$(uname -s)" = "Linux" ]; then
+  PY=./.venv312/bin/python
+  [ -x "$PY" ] || PY=./.venv/bin/python
+  [ -x "$PY" ] || PY=python3
+else
+  PY=./.venv312/Scripts/python.exe
+  [ -x "$PY" ] || PY=./.venv/Scripts/python.exe
+  [ -x "$PY" ] || PY=python3
+fi
 "$PY" infra/chain_info.py 2>&1 || echo "RPC not reachable"
 
 echo "== Python packages =="

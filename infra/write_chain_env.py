@@ -4,14 +4,19 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import sys
 from pathlib import Path
 
 import bittensor as bt
 import websockets
 
-WALLET_PATH = Path("wallets")
-ENDPOINT = "ws://127.0.0.1:9944"
+WALLET_PATH = Path(os.getenv("BT_WALLET_PATH", "wallets"))
+ENDPOINT = (
+    os.getenv("TAO_CHAIN_ENDPOINT")
+    or os.getenv("BT_CHAIN_ENDPOINT")
+    or "ws://127.0.0.1:9944"
+)
 
 
 async def _rpc(ws, method: str, params: list):

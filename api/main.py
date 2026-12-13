@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ipaddress
 import logging
 import secrets
 from typing import Callable
@@ -98,7 +99,18 @@ def create_app(
     @app.middleware("http")
     async def local_origin_guard(request: Request, call_next):
         client_host = request.client.host if request.client else None
-        if client_host not in {None, "127.0.0.1", "::1", "localhost", "testclient"}:
+        trusted = client_host in {None, "127.0.0.1", "::1", "localhost", "testclient"}
+        if not trusted and client_host:
+            try:
+                trusted = ipaddress.ip_address(client_host).is_loopback
+            except ValueError:
+                trusted = False
+        # Behind Docker's published port the client IP is the bridge gateway;
+        # accept it only when the request target is a local host header.
+        if not trusted:
+            host_name = request.headers.get("host", "").split(":")[0].strip("[]")
+            trusted = host_name in {"127.0.0.1", "localhost"}
+        if not trusted:
             return JSONResponse(
                 status_code=403,
                 content={"code": "FORBIDDEN", "message": "只接受本机请求。"},

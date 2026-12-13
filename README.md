@@ -46,13 +46,31 @@ bash scripts/dev.sh
 
 ## 启动 Localnet 并建网
 
-先启动 Docker Desktop，然后：
+### Windows 推荐：Docker Compose
+
+Windows 的 `bittensor-core` 没有预编译包，真实链和真实签名请用 Linux 容器：
+
+```bash
+docker compose up -d chain
+docker compose run --rm -e SKIP_LOCALNET=1 api bash infra/bootstrap_chain.sh
+docker compose up -d api
+```
+
+- `docker compose logs -f chain` 查看出块
+- Owner 管理码在 `docker compose logs api`
+- 测试：`docker compose run --rm api python -m pytest -q`
+- 如果 `btcli subnets register` 提示 localnet 没有 MEV Shield，用真实签名的直连注册：
+  `docker compose run --rm api python infra/register_hotkey_unshielded.py tw-miner <netuid>`
+
+已有手动容器 `taoworld-chain` / `taoworld-api` 与 Compose 二选一；切换前先 `docker rm -f taoworld-chain taoworld-api`。
+
+### Linux/macOS 直接运行
 
 ```bash
 bash infra/bootstrap_chain.sh
 ```
 
-脚本依次创建 `tw-owner`、`tw-validator`、`tw-miner`，用本地 `//Alice` 注资，创建并激活子网，注册 Validator 与 Miner，最后写入 `.env.chain`。中途需要输入本次创建的 `netuid`。
+脚本依次创建 `tw-owner`、`tw-validator`、`tw-miner`，用本地 `//Alice` 注资，创建并激活子网，注册 Validator 与 Miner，最后写入 `.env.chain`。新子网的 netuid 由 `infra/find_netuid.py` 自动识别。
 
 诊断：
 
@@ -118,9 +136,18 @@ main       集成（只在检查点合入）
 
 ## 当前验证状态
 
-- [x] 评分模块 6 项测试通过（100 分、80 分错日期、伪造引文强制退回、传闻、结构缺失、交换来源）
-- [x] API 全流程 7 项测试通过（发布、领取、执行、复核、签名替身、回执、幂等、过期重领、权限、旧草稿）
-- [x] A 的提取器 3 项单元测试通过
-- [ ] 真实 bittensor 签名往返（等待 SDK 安装完成）
-- [ ] Docker Localnet 建网与注册（Docker daemon 未启动）
+- [x] Linux 容器内 **14/14** 测试通过：
+  - 6 项评分（100 分、80 分错日期、伪造引文强制退回、传闻、结构缺失、交换来源）
+  - 7 项 API 全流程（发布、领取、执行、复核、回执、幂等、过期重领、权限、旧草稿）
+  - **1 项真实 bittensor 签名**：`bt.http_auth` 签名/验签、篡改拒绝、重放拒绝
+- [x] A 的提取器 3/3 单元测试通过
+- [x] Localnet 实际出块：`netuid = 2`，Owner UID 0，Validator UID 1，**Miner UID 2**
+- [x] 真实双端流程：`TW-TASK-001` → 复核 → 真实签名提交 → `TW-0001`，100 分，`signatureVerified: true`，+100 XP
+- [x] 重复提交幂等：`TW-TASK-002` 两次提交返回同一 `TW-0002`，XP 只加一次
+- [x] 改名与交换来源 ID：`TW-TASK-003` → `TW-0003`，星环二号，100 分
+- [x] 传闻退回：`TW-TASK-004` → `no_evidence`，无草稿、无回执
+- [x] 旧草稿拒绝：`TW-TASK-005` 旧 run → `409 STALE_DRAFT`，新 run → `TW-0004`
 - [ ] A 的 `web/` 前端联调（尚未交付）
+- [ ] T03/T07/T08/T11 尚未在真实链逐项验收（T07/T08 已有评分与签名层单元测试）
+
+当前演示容器：`taoworld-chain`（9944/9945）、`taoworld-api`（8000）。

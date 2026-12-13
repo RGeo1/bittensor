@@ -1,0 +1,43 @@
+services:
+  chain:
+    image: ghcr.io/raofoundation/subtensor-localnet:devnet
+    command: ["True", "--no-purge"]
+    ports:
+      - "127.0.0.1:9944:9944"
+      - "127.0.0.1:9945:9945"
+    volumes:
+      - chain-data:/tmp
+    networks:
+      - taoworld
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    image: taoworld-api:dev
+    env_file:
+      - path: .env.chain
+        required: false
+    environment:
+      BT_CHAIN_ENDPOINT: ws://chain:9944
+      TAO_CHAIN_ENDPOINT: ws://chain:9944
+      TAO_WALLET_PATH: /app/wallets
+      TAO_DB_PATH: /app/data/taoworld.db
+      TAO_FIXTURES_DIR: /app/fixtures
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - .:/app
+    working_dir: /app
+    depends_on:
+      - chain
+    networks:
+      - taoworld
+
+volumes:
+  chain-data:
+    name: taoworld-chain
+
+networks:
+  taoworld:
+    name: taoworld
