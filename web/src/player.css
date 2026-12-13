@@ -1,0 +1,261 @@
+.home,
+.world {
+  position: relative;
+  height: calc(100dvh - var(--top, 0px));
+  isolation: isolate;
+  overflow: hidden;
+  background: #0c0b21;
+}
+.art,
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.art {
+  z-index: -1;
+}
+.art:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #0c0c24 1%, #0d0d26fa 23%, #0d0d26ee 32%, #101029a8 42%, transparent 58%),
+    linear-gradient(0deg, #090923b0, transparent 18%);
+}
+.nametag {
+  position: absolute;
+  top: 44%;
+  left: 72.8%;
+  transform: translate(-50%, -100%);
+  background: #100f2eed;
+  border: 2px solid #a7a2fb;
+  border-radius: 6px;
+  box-shadow: 0 4px #15152d7d;
+  padding: 6px 14px;
+  color: #fff;
+  font:
+    bold 16px Consolas,
+    'Microsoft YaHei UI',
+    monospace;
+  max-width: 28%;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.nametag:after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 5px);
+  bottom: -7px;
+  border: solid #a7a2fb;
+  border-width: 0 2px 2px 0;
+  background: #100f2e;
+  transform: rotate(45deg);
+  width: 9px;
+  height: 9px;
+}
+.home main {
+  position: relative;
+  margin-left: 8.4%;
+  height: calc(100% - 82px);
+  display: flex;
+  align-items: center;
+  max-width: 45%;
+  padding-bottom: 5vh;
+}
+.home h1 {
+  font-size: clamp(32px, 3.53vw, 67px);
+  line-height: 1.33;
+  letter-spacing: -0.045em;
+  font-weight: 800;
+  margin: 16px 0 4.1vh;
+  white-space: nowrap;
+}
+.home h1 span {
+  color: var(--mint);
+  font-family: 'Segoe UI', sans-serif;
+  letter-spacing: -0.04em;
+}
+.eyebrow {
+  font:
+    600 13px Consolas,
+    monospace;
+  letter-spacing: 2.7px;
+  color: #aca0f9;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.eyebrow b {
+  color: #625791;
+}
+.eyebrow span {
+  width: 24px;
+  height: 3px;
+  background: #a596ef;
+}
+.fields {
+  width: clamp(320px, 30vw, 480px);
+}
+.field {
+  position: relative;
+}
+.field > svg,
+.field small,
+.field button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #aba7d0;
+}
+.field > svg {
+  left: 16px;
+  width: 19px;
+}
+.field button,
+.field small {
+  right: 16px;
+}
+.field button:hover {
+  color: var(--mint);
+}
+.field button:active:enabled {
+  transform: translateY(-45%);
+}
+.field input {
+  padding: 0 57px 0 47px;
+  background: #1b1b37e3;
+  height: clamp(46px, 5.8vh, 56px);
+  border-color: #42415e;
+  margin-bottom: 2.4vh;
+}
+.field input:focus {
+  border-color: var(--mint);
+}
+.field input::placeholder {
+  color: #8f8daf;
+}
+.start {
+  margin-top: 1.1vh;
+  height: clamp(49px, 6.4vh, 62px);
+  font-size: 17px;
+  position: relative;
+}
+.start svg:first-child {
+  width: 23px;
+  height: 23px;
+}
+.start svg:last-child {
+  position: absolute;
+  right: 20px;
+}
+.permission {
+  margin-top: 20px;
+  justify-content: center;
+  gap: 7px;
+  font-size: 13px;
+}
+.home h2 {
+  margin: 18px 0;
+}
+.identity .full {
+  margin: 15px 0 5px;
+}
+.identity dl {
+  margin: 20px 0;
+  gap: 13px;
+}
+.identity small {
+  margin: 14px 0;
+}
+.home .identity {
+  padding: 19px;
+  border-radius: 14px;
+  background: #15152df5;
+  border: 1px solid var(--line);
+}
+@media (max-height: 685px) and (min-width: 761px) {
+  .home header {
+    height: 58px;
+  }
+  .home main {
+    height: calc(100% - 58px);
+    padding-bottom: 1vh;
+  }
+  .home h1 {
+    font-size: 35px;
+    margin: 10px 0 16px;
+  }
+  .fields {
+    max-height: calc(100dvh - 132px);
+    overflow: auto;
+    padding: 4px;
+  }
+  .field input {
+    margin-bottom: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .home {
+    overflow: auto;
+  }
+  .home .ownerLink {
+    font-size: 0;
+    gap: 0;
+  }
+  .home header .line {
+    gap: 6px;
+  }
+  .home main {
+    margin: 0 auto;
+    max-width: 90%;
+    display: block;
+    height: auto;
+    padding: 0 0 32px;
+  }
+  .home form,
+  .fields {
+    width: 100%;
+  }
+  .art {
+    position: relative;
+    overflow: hidden;
+    height: clamp(250px, 72vw, 370px);
+    margin-top: 0;
+  }
+  .art .scene {
+    width: 180%;
+    left: -81%;
+    height: 135%;
+    top: -15%;
+  }
+  .art:after {
+    background: linear-gradient(0deg, #0c0b21, transparent 19%, transparent 67%, #0c0b21c9);
+  }
+  .nametag {
+    left: 50%;
+    top: 44%;
+    font-size: 13px;
+  }
+  .home header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+  }
+  .home h1 {
+    font-size: clamp(25px, 8.5vw, 38px);
+    margin: 12px 0 18px;
+  }
+  .eyebrow {
+    font-size: 11px;
+  }
+  .home main {
+    max-width: min(90%, 460px);
+  }
+  .permission {
+    font-size: 12px;
+  }
+}
