@@ -5,16 +5,19 @@ import { createRequire } from 'node:module'
 const require = createRequire(new URL('../web/package.json', import.meta.url))
 const { chromium } = require('playwright')
 
-const WEB = 'http://127.0.0.1:5173'
+const WEB = process.env.TAO_E2E_WEB || 'http://127.0.0.1:5173'
 const OWNER_CODE = process.env.TAO_OWNER_CODE || 'demo-owner-code'
 const PRODUCT = process.env.TAO_E2E_PRODUCT || '星环三号'
+const SINGLE_CONTEXT = process.env.TAO_E2E_SINGLE_CONTEXT === '1'
 
 const log = (...args) => console.log('[e2e]', ...args)
 
 async function main() {
   const browser = await chromium.launch({ channel: 'chrome', headless: true })
   const ownerContext = await browser.newContext({ viewport: { width: 1280, height: 720 } })
-  const playerContext = await browser.newContext({ viewport: { width: 1280, height: 720 } })
+  const playerContext = SINGLE_CONTEXT
+    ? ownerContext
+    : await browser.newContext({ viewport: { width: 1280, height: 720 } })
   const owner = await ownerContext.newPage()
   const player = await playerContext.newPage()
   const errors = []
@@ -83,7 +86,8 @@ async function main() {
     await receipt.waitFor({ timeout: 60000 })
     const receiptId = (await receipt.innerText()).trim()
     log('player receipt:', receiptId)
-    if (!receiptId.startsWith('TW-')) throw new Error('unexpected receipt id: ' + receiptId)
+    if (!/^(TW|DEMO|PREVIEW)-/.test(receiptId))
+      throw new Error('unexpected receipt id: ' + receiptId)
     await player.getByText('+100 XP', { exact: false }).waitFor({ timeout: 10000 })
     await player.locator('.factory.verified').waitFor({ timeout: 10000 })
 

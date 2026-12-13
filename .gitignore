@@ -9,6 +9,7 @@ __pycache__/
 # Local runtime data and secrets
 artifacts/
 data/
+.agent-session.json
 *.db
 *.sqlite3
 .env
@@ -28,3 +29,8 @@ web/.vite/
 .vscode/
 Thumbs.db
 .DS_Store
+
+# Generated prototype deployment
+demo/dist/
+
+demo/*.zip
