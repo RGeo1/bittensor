@@ -22,15 +22,17 @@
 ## 环境
 
 - Python 3.11–3.14（bittensor 11.3.11 支持 `<3.15`）
+- **真实链与签名推荐 Python 3.12**：`bittensor-core` 目前没有 Python 3.14 的 Windows 预编译包，3.14 会尝试从 Rust 源码构建。
 - Docker Desktop（真实链）
 - Node 20+（A 的前端）
 
 ```bash
-python -m venv .venv
-# Windows
-.venv/Scripts/python -m pip install -e ".[dev]"
-# Linux/macOS
-.venv/bin/python -m pip install -e ".[dev]"
+# 推荐：用 uv 建 3.12 环境
+uv venv .venv312 --python 3.12
+uv pip install --python .venv312/Scripts/python.exe -e ".[dev]"
+
+# 只跑 API/评分测试（不需 SDK）也可以继续用现有 .venv
+.venv/Scripts/python -m pytest -q
 ```
 
 ## 只跑服务与测试（不需要链）

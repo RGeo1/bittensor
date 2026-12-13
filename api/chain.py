@@ -158,6 +158,8 @@ class LocalChainAdapter:
 
     def register_miner(self, wallet_alias: str) -> dict:
         status = self.miner_status(wallet_alias)
+        if not status.get("hotkey"):
+            raise ChainUnavailable("找不到配置的 Miner 钱包；请先创建 tw-miner。")
         if status["registered"]:
             return {"status": "registered", "uid": status["uid"]}
 
