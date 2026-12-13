@@ -1,0 +1,27 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.btpkg/
+
+# Local runtime data and secrets
+data/
+*.db
+*.sqlite3
+.env
+wallets/
+*.keyfile
+recordings/
+
+# Frontend (A)
+web/node_modules/
+web/dist/
+web/.vite/
+
+# IDE / OS
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
