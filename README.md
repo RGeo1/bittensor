@@ -1,5 +1,7 @@
 # TAO World · Localnet
 
+[![CI](https://github.com/RGeo1/bittensor/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RGeo1/bittensor/actions/workflows/ci.yml)
+
 一个可现场演示的 Bittensor 本地子网玩法：Owner 在自建 Localnet 子网发布情报任务，玩家带 Agent 接单、复核证据，用已注册的 Miner Hotkey 签名交付，验签、查 UID、独立评分后双端看到同一张回执。
 
 契约：`contracts/CONTRACT.md` v1.0（最终版）。
@@ -134,6 +136,22 @@ main       集成（只在检查点合入）
 ```
 
 合并点：60 分钟（联调 1）、120 分钟（联调 2）、165 分钟（冻结）。合并后各自把 `main` 合回自己的分支。
+
+## CI
+
+GitHub Actions 在 push / PR 时运行三个 job：
+
+- **Backend tests**：Python 3.12，`pytest`，包含真实 `bt.http_auth` 签名、篡改与重放测试。
+- **Frontend build and Playwright**：`tsc`、`vite build`、Chromium Playwright 测试。
+- **Backend image**：构建 `Dockerfile.backend`。
+
+真实 Localnet 端到端（建网、UID、真实回执）需要 Docker 链和演示钱包，仍在演示机本地执行，不在 CI 里跑。
+
+## Agent 接入范围
+
+- **P0 已实现**：玩家点击“启动本机 Agent” → `POST /api/agent/connect`；B 的 `execute` 只把玩家选中的来源 `{id,label,text}` 交给 `agent.extract.extract`；`engine` 随结果返回（当前为 `rules`），界面显示执行模式与“仅访问所选材料、签名前需本人确认”；`attemptId` / `runId` / `events` 可追溯。
+- **P1 未实现且按 PRD 隐藏**：一次性配对码和外部本机 Agent 脚本；未握手成功时不显示入口。
+- **模型模式未启用**：没有配置模型时按 PRD 回退本地规则，页面标注“本地规则”；规则模式已覆盖比赛样本。
 
 ## 当前验证状态
 
